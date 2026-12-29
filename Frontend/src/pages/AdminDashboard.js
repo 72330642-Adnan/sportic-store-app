@@ -130,9 +130,14 @@ function AdminDashboard({ token, onLogout }) {
           <p className="mb-0 text-white-50">Sportic Store overview</p>
         </div>
 
-        <Link to="/admin/products" className="btn btn-warning fw-bold">
-          Manage Products
-        </Link>
+        <div className="d-flex flex-wrap gap-2">
+          <Link to="/admin/products" className="btn btn-warning fw-bold">
+            Manage Products
+          </Link>
+          <Link to="/admin/orders" className="btn btn-warning fw-bold">
+            Manage Orders
+          </Link>
+        </div>
       </div>
 
       {/* Dashboard statistics */}

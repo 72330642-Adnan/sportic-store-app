@@ -69,6 +69,16 @@ function Navbar({ user, onLogout }) {
                     </Link>
                   </li>
                 )}
+
+                {/* Customers can view their own orders */}
+                {user.role === 'customer' && (
+                  <li className="nav-item">
+                    <Link className="nav-link" to="/customer">
+                      My Orders
+                    </Link>
+                  </li>
+                )}
+
                 {/* Display the role of the signed-in user */}
                 <li className="nav-item">
                   <span className="navbar-text text-warning fw-bold px-lg-2">

@@ -20,8 +20,11 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import ManageProducts from './pages/ManageProducts';
+import ManageOrders from './pages/ManageOrders';
+import CustomerDashboard from './pages/CustomerDashboard';
 
 const SESSION_KEY = 'sporticAuth';
+const CART_KEY = 'sporticCart';
 
 // Read the token expiration for frontend session management only.
 // The backend verifies the token and enforces user permissions.
@@ -57,6 +60,16 @@ function readSession() {
 }
 
 
+// Restore the cart after refreshing the current tab.
+function readCart() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CART_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 // Protect pages according to the user's role.
 // The backend independently enforces the actual API permissions.
 function RequireRole({ auth, role, children }) {
@@ -80,7 +93,16 @@ function RequireRole({ auth, role, children }) {
 function App() {
   // Shared authentication and cart state
   const [auth, setAuth] = useState(readSession);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(readCart);
+
+  // Keep the cart when the user refreshes or logs in.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+    } catch {
+      // The cart can still work in memory.
+    }
+  }, [cartItems]);
 
   // Keep the authentication session synchronized.
   useEffect(() => {
@@ -119,22 +141,25 @@ function App() {
     setAuth(null);
   };
 
-  // Preserve the existing cart behavior.
+  // Keep different sizes of the same product as separate cart items.
   const addToCart = (product) => {
-    setCartItems((previousItems) => {
-      const existingItem = previousItems.find(
-        (item) => item.id === product.id
-      );
+    const selectedSize = String(product.selectedSize ?? '').trim();
 
-      if (existingItem) {
+    if (!selectedSize) return;
+
+    setCartItems((previousItems) => {
+      const sameItem = (item) =>
+        item.id === product.id && item.selectedSize === selectedSize;
+
+      if (previousItems.some(sameItem)) {
         return previousItems.map((item) =>
-          item.id === product.id
+          sameItem(item)
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
       }
 
-      return [...previousItems, { ...product, quantity: 1 }];
+      return [...previousItems, { ...product, selectedSize, quantity: 1 }];
     });
   };
 
@@ -148,7 +173,14 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route
           path="/cart"
-          element={<Cart cartItems={cartItems} setCartItems={setCartItems} />}
+          element={
+            <Cart
+              cartItems={cartItems}
+              setCartItems={setCartItems}
+              auth={auth}
+              onLogout={handleLogout}
+            />
+          }
         />
         <Route path="/contact" element={<Contact />} />
         <Route
@@ -183,6 +215,24 @@ function App() {
           element={
             <RequireRole auth={auth} role="admin">
               <ManageProducts token={auth?.token} onLogout={handleLogout} />
+            </RequireRole>
+          }
+        />
+        {/* Protected order management */}
+        <Route
+          path="/admin/orders"
+          element={
+            <RequireRole auth={auth} role="admin">
+              <ManageOrders token={auth?.token} onLogout={handleLogout} />
+            </RequireRole>
+          }
+        />
+        {/* Protected customer dashboard */}
+        <Route
+          path="/customer"
+          element={
+            <RequireRole auth={auth} role="customer">
+              <CustomerDashboard token={auth?.token} onLogout={handleLogout} />
             </RequireRole>
           }
         />
