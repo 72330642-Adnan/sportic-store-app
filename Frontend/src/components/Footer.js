@@ -33,10 +33,10 @@ function Footer() {
               📍 Location: Main Sport Street, Building #4
             </small>
             <small className="text-white-50 d-block mb-2">
-              📞 Phone: +961 700000000
+              📞 Phone: +961 70000000
             </small>
             <small className="text-white-50 d-block">
-              ✉️ Email: support@sportic.com
+              ✉️ Email: sporticstore.notifications@gmail.com
             </small>
           </div>
 
