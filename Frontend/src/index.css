@@ -1,0 +1,4 @@
+/* Prevent horizontal overscroll */
+html, body {
+  overscroll-behavior-x: none;
+}

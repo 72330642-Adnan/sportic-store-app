@@ -11,7 +11,7 @@ function Navbar({ user, onLogout }) {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
       <div className="container">
         <Link className="navbar-brand fw-bold fs-4 text-warning" to="/">
           Sportic Store
