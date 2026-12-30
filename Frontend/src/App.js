@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
 import {
-  BrowserRouter as Router,
+  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
@@ -23,6 +24,11 @@ import ManageProducts from './pages/ManageProducts';
 import ManageOrders from './pages/ManageOrders';
 import CustomerDashboard from './pages/CustomerDashboard';
 
+// Use HashRouter for production deployment.
+const Router = process.env.NODE_ENV === 'production'
+  ? HashRouter
+  : BrowserRouter;
+  
 const SESSION_KEY = 'sporticAuth';
 const CART_KEY = 'sporticCart';
 

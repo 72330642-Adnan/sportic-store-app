@@ -1,0 +1,54 @@
+﻿name: Deploy Phase 2 Frontend
+
+on:
+  push:
+    branches: [phase2]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: Frontend
+        env:
+          REACT_APP_API_URL: https://sportic-store-app-production.up.railway.app
+          PUBLIC_URL: /sportic-store-app
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Frontend/build
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
