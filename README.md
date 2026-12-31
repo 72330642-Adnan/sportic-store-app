@@ -282,6 +282,15 @@ Customers can access their own orders; administrators can review all orders.
 #### Backend and MySQL - Railway
 ![Railway Deployment](./screenshots/railway-deployment.png)
 
+### Email Notifications
+
+#### Order Confirmation Email
+![Order Confirmation](./screenshots/email-confirmation.png)
+
+#### Order Status Update Email
+![Order Status Update](./screenshots/email-status-update.png)
+
+
 ## 📜 Individual Contribution Statement
 
 This is an individual academic project for CSCI426 at Lebanese International University (LIU). Adnan Naji Deeb (72330642) is responsible for the implementation, database design, testing, deployment and documentation of the application.
